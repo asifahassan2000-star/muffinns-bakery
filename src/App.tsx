@@ -4,6 +4,7 @@
  */
 
 import React, { useEffect } from 'react';
+import MuffinnsChatbot from './components/MuffinnsChatbot';
 
 export default function App() {
   // Global click interception and interactions
@@ -378,5 +379,5 @@ export default function App() {
     };
   }, []);
 
-  return null;
+  return <MuffinnsChatbot />;
 }

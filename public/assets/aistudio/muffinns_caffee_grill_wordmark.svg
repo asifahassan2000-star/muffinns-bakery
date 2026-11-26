@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" width="1200" height="220" role="img" aria-label="Muffinns Caffee &amp; Grill">
+  <text x="600" y="112" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', Times, serif" font-size="112" font-weight="400" letter-spacing="18">MUFFINNS</text>
+  <line x1="90" y1="168" x2="275" y2="168" stroke="#B59859" stroke-width="2" stroke-opacity="0.85" />
+  <text x="600" y="185" text-anchor="middle" fill="#EDE9E3" font-family="Georgia, 'Times New Roman', Times, serif" font-size="48" font-weight="400" letter-spacing="14">CAFFEE &amp; GRILL</text>
+  <line x1="925" y1="168" x2="1110" y2="168" stroke="#B59859" stroke-width="2" stroke-opacity="0.85" />
+</svg>
