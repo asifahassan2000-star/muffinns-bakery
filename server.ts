@@ -1,8 +1,11 @@
 import "dotenv/config";
 import express from "express";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { registerOrderAndAdminRoutes } from "./server/orders.ts";
+import { registerAdminManagementRoutes } from "./server/admin.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -74,7 +77,11 @@ function extractErrorMessage(err: unknown): { message: string; isTransient: bool
 
 async function startServer() {
   const app = express();
+  app.set("trust proxy", 1);
   app.use(express.json({ limit: "1mb" }));
+
+  registerOrderAndAdminRoutes(app);
+  registerAdminManagementRoutes(app);
 
   app.post("/api/chat", async (req, res) => {
     const apiKey = process.env.GEMINI_API_KEY;
@@ -239,10 +246,24 @@ async function startServer() {
       server: { middlewareMode: true },
       appType: "mpa",
     });
+
+    app.get(["/admin", "/admin/"], async (req, res, next) => {
+      try {
+        const template = fs.readFileSync(path.resolve(__dirname, "admin.html"), "utf-8");
+        const html = await vite.transformIndexHtml(req.originalUrl, template);
+        res.status(200).set({ "Content-Type": "text/html" }).end(html);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, "dist");
     app.use(express.static(distDir));
+    app.get(["/admin", "/admin/"], (_req, res) => {
+      res.sendFile(path.join(distDir, "admin.html"));
+    });
     app.get("/", (_req, res) => {
       res.sendFile(path.join(distDir, "index.html"));
     });

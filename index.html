@@ -455,9 +455,46 @@ background: transparent;
 <path d="M0 0V42L38.4223 22.7889C39.8964 22.0518 39.8964 19.9482 38.4223 19.2111L0 0Z" fill="currentColor"></path>
 </svg></div></div></div></div><div data-w-id="94059bb5-c42f-f63c-6ff3-e50bb8fb5c1c" class="mobile-nav-button w-nav-button"><div data-is-ix2-target="1" class="mobile-nav-lottie" data-w-id="94059bb5-c42f-f63c-6ff3-e50bb8fb5c1d" data-animation-type="lottie" data-src="https://cdn.prod.website-files.com/64b921e82408a5b6fe4e0390/64bf880057d39ac5662392d7_animation_lki1crv4.json" data-loop="0" data-direction="1" data-autoplay="0" data-renderer="svg" data-default-duration="0.5" data-duration="0" data-loading="eager" data-ix2-initial-state="0"></div><div class="mobile-nav-button_icon"><div class="hamburger-line"></div><div class="hamburger-line"></div><div class="hamburger-line"></div></div><img src="https://cdn.prod.website-files.com/64b921e82408a5b6fe4e0390/64be89ae4cc687e5b6dab628_hambuger-bg.svg" loading="lazy" alt=""></div></div></div>
 <main class="main-wrapper">
+  <style>
+    #home.section_hero-home {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+      background-color: var(--orange-red);
+    }
+    #home .hero-home {
+      min-height: 100vh !important;
+      min-height: 100svh !important;
+      width: 100%;
+      justify-content: center;
+      padding-top: clamp(140px, 17vh, 180px) !important;
+      padding-bottom: clamp(48px, 7vh, 80px) !important;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    #home .hero-home_title-wrapper {
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+      width: min(92%, 1120px);
+    }
+    #home .hero-home_bg-video,
+    #home .hero-home_bg-video-overlay,
+    #home .hero-home_video {
+      height: 100% !important;
+      inset: 0% !important;
+    }
+    #home .hero-home_spatter {
+      pointer-events: none;
+    }
+    @media screen and (max-width: 991px) {
+      #home .hero-home {
+        padding-top: 104px !important;
+        padding-bottom: 48px !important;
+      }
+    }
+  </style>
   <div class="section_hero-home" id="home">
-    <div class="hero-home" style="min-height:85vh; justify-content:center; padding-top:100px; padding-bottom:80px;">
-      <div data-w-id="35544f4b-73e4-83b1-d5f0-19896e1ec055" class="hero-home_title-wrapper" style="margin-top:20px; margin-bottom:20px;">
+    <div class="hero-home">
+      <div data-w-id="35544f4b-73e4-83b1-d5f0-19896e1ec055" class="hero-home_title-wrapper">
         <div class="text-size-large" style="text-transform:uppercase; letter-spacing:0.18em; font-weight:700; opacity:0.85; margin-bottom:1rem; font-size:1.05rem;">The Muffinns Experience</div>
         <div class="element-title_content" style="text-align:center; max-width:100%;">
           <h1 class="hero-home_h1" style="text-align:center; font-size:clamp(2.3rem, 4.6vw, 4.8rem); line-height:1.18; margin-top:0.5rem; margin-bottom:1.5rem;">
@@ -4829,18 +4866,30 @@ swiperBookSlider.on("activeIndexChange", function (e) {
     }
   });
 
-  // Check URL hash on initial page load
+  // Always land on the main Muffinns #home screen on page load / refresh
   document.addEventListener('DOMContentLoaded', function() {
-    if (window.location.hash === '#muffins-cafe-grill') {
-      window.openCafeGrillView();
-    } else if (window.location.hash === '#muffins-sweets-bakers' || window.location.hash.startsWith('#sweets-menu')) {
-      window.openSweetsBakersView();
-    } else if (window.location.hash === '#papas-kitchen' || window.location.hash.startsWith('#papas-kitchen')) {
-      window.openPapasKitchenView(null, window.location.hash.includes('menu') ? 'menu' : 'home');
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    const pageWrapper = document.querySelector('.page-wrapper');
+    const cafePage = document.getElementById('muffins-cafe-grill-page');
+    const sweetsPage = document.getElementById('muffins-sweets-bakers-page');
+    const papasPage = document.getElementById('papas-kitchen-page');
+    if (cafePage) cafePage.classList.remove('is-active');
+    if (sweetsPage) sweetsPage.classList.remove('is-active');
+    if (papasPage) papasPage.classList.remove('is-active');
+    if (pageWrapper) pageWrapper.style.removeProperty('display');
+    if (window.location.hash && window.location.hash !== '#track-order') {
+      history.replaceState({ view: 'home' }, '', window.location.pathname + window.location.search);
+    }
+    if (!window.location.hash || window.location.hash === '#home') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(function() {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
     }
 
     // Papa's Kitchen mobile menu toggle setup
-    const papasPage = document.getElementById('papas-kitchen-page');
     if (papasPage) {
       const pNav = papasPage.querySelector('.nav');
       const pToggle = papasPage.querySelector('.menu-toggle');
@@ -4853,7 +4902,6 @@ swiperBookSlider.on("activeIndexChange", function (e) {
     }
 
     // Bakery mobile menu toggle & forms setup
-    const sweetsPage = document.getElementById('muffins-sweets-bakers-page');
     if (sweetsPage) {
       const toggle = sweetsPage.querySelector('.menu-toggle');
       const links = sweetsPage.querySelector('.nav-links');

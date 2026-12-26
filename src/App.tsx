@@ -5,6 +5,8 @@
 
 import React, { useEffect } from 'react';
 import MuffinnsChatbot from './components/MuffinnsChatbot';
+import OrderingDock from './components/OrderingDock';
+import { CartProvider } from './context/CartContext';
 
 export default function App() {
   // Global click interception and interactions
@@ -379,5 +381,10 @@ export default function App() {
     };
   }, []);
 
-  return <MuffinnsChatbot />;
+  return (
+    <CartProvider>
+      <OrderingDock />
+      <MuffinnsChatbot />
+    </CartProvider>
+  );
 }

@@ -18,6 +18,7 @@ export default defineConfig(() => {
           muffinsCafeGrill: path.resolve(__dirname, 'muffins-cafe-grill.html'),
           muffinsSweetsBakers: path.resolve(__dirname, 'muffins-sweets-bakers.html'),
           papasKitchen: path.resolve(__dirname, 'papas-kitchen.html'),
+          admin: path.resolve(__dirname, 'admin.html'),
         },
       },
     },
