@@ -243,7 +243,7 @@ async function startServer() {
   // Explicit SEO routes with accurate Content-Type headers in both dev and production
   const publicDir = path.resolve(__dirname, "public");
   const distDir = path.resolve(__dirname, "dist");
-  const CANONICAL_ORIGIN = "https://www.muffinnssweets.com";
+  const CANONICAL_ORIGIN = "https://muffinns-sweets-and-bakers.vercel.app";
   const SITEMAP_LASTMOD = "2026-12-27";
   const SITEMAP_ENTRIES: Array<{ path: string; changefreq: string; priority: string }> = [
     { path: "/", changefreq: "weekly", priority: "1.0" },
@@ -263,8 +263,7 @@ async function startServer() {
       hostOnly === "localhost" ||
       hostOnly === "127.0.0.1" ||
       hostOnly === "0.0.0.0" ||
-      hostOnly === "muffinnssweets.com" ||
-      hostOnly === "www.muffinnssweets.com"
+      hostOnly === "muffinns-sweets-and-bakers.vercel.app"
     ) {
       return CANONICAL_ORIGIN;
     }

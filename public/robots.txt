@@ -37,4 +37,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://www.muffinnssweets.com/sitemap.xml
+Sitemap: https://muffinns-sweets-and-bakers.vercel.app/sitemap.xml
