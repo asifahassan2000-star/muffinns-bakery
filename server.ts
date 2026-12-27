@@ -258,6 +258,13 @@ async function startServer() {
     res.type("application/xml; charset=utf-8").sendFile(file);
   });
 
+  app.get("/googlef152a978cd1135e1.html", (_req, res) => {
+    const file = fs.existsSync(path.join(distDir, "googlef152a978cd1135e1.html"))
+      ? path.join(distDir, "googlef152a978cd1135e1.html")
+      : path.join(publicDir, "googlef152a978cd1135e1.html");
+    res.type("text/html; charset=utf-8").sendFile(file);
+  });
+
   if (process.env.NODE_ENV !== "production") {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
