@@ -1,7 +1,12 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim() ?? '';
-const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ?? '';
+const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL ?? '').trim();
+const rawPublicKey = (
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  ''
+).trim();
+const supabasePublishableKey = rawPublicKey.startsWith('sb_secret_') ? '' : rawPublicKey;
 
 /**
  * True when both public Supabase environment variables are present.
