@@ -243,26 +243,135 @@ async function startServer() {
   // Explicit SEO routes with accurate Content-Type headers in both dev and production
   const publicDir = path.resolve(__dirname, "public");
   const distDir = path.resolve(__dirname, "dist");
+  const CANONICAL_ORIGIN = "https://www.muffinnssweets.com";
+  const SITEMAP_LASTMOD = "2026-12-27";
+  const SITEMAP_ENTRIES: Array<{ path: string; changefreq: string; priority: string }> = [
+    { path: "/", changefreq: "weekly", priority: "1.0" },
+    { path: "/muffins-sweets-bakers.html", changefreq: "weekly", priority: "0.9" },
+    { path: "/muffins-cafe-grill.html", changefreq: "weekly", priority: "0.8" },
+    { path: "/papas-kitchen.html", changefreq: "weekly", priority: "0.8" },
+  ];
 
-  app.get("/robots.txt", (_req, res) => {
-    const file = fs.existsSync(path.join(distDir, "robots.txt"))
-      ? path.join(distDir, "robots.txt")
-      : path.join(publicDir, "robots.txt");
-    res.type("text/plain; charset=utf-8").sendFile(file);
+  function resolveSeoOrigin(req: express.Request): string {
+    const rawHost = String(req.headers["x-forwarded-host"] || req.headers.host || "")
+      .split(",")[0]
+      .trim()
+      .toLowerCase();
+    const hostOnly = rawHost.replace(/:\d+$/, "");
+    if (
+      !hostOnly ||
+      hostOnly === "localhost" ||
+      hostOnly === "127.0.0.1" ||
+      hostOnly === "0.0.0.0" ||
+      hostOnly === "muffinnssweets.com" ||
+      hostOnly === "www.muffinnssweets.com"
+    ) {
+      return CANONICAL_ORIGIN;
+    }
+    const rawProto = String(req.headers["x-forwarded-proto"] || req.protocol || "https")
+      .split(",")[0]
+      .trim()
+      .toLowerCase();
+    const proto = rawProto === "http" ? "http" : "https";
+    return `${proto}://${rawHost}`;
+  }
+
+  function buildSitemapXml(origin: string): string {
+    const urls = SITEMAP_ENTRIES.map(
+      (entry) =>
+        `  <url>\n    <loc>${origin}${entry.path}</loc>\n    <lastmod>${SITEMAP_LASTMOD}</lastmod>\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>`
+    ).join("\n");
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  }
+
+  function buildRobotsTxt(origin: string): string {
+    return `# robots.txt for Muffinns Sweets & Bakers (Bahawalpur, Pakistan)
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /admin.html
+Disallow: /api/
+
+# Explicitly allow major search and AI retrieval crawlers on public content
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: ${origin}/sitemap.xml
+`;
+  }
+
+  app.get("/robots.txt", (req, res) => {
+    const origin = resolveSeoOrigin(req);
+    res
+      .status(200)
+      .set({
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "public, max-age=3600",
+        "X-Content-Type-Options": "nosniff",
+      })
+      .send(buildRobotsTxt(origin));
   });
 
-  app.get("/sitemap.xml", (_req, res) => {
-    const file = fs.existsSync(path.join(distDir, "sitemap.xml"))
-      ? path.join(distDir, "sitemap.xml")
-      : path.join(publicDir, "sitemap.xml");
-    res.type("application/xml; charset=utf-8").sendFile(file);
+  app.get(["/sitemap", "/sitemap/", "/sitemap_index.xml"], (_req, res) => {
+    res.redirect(301, "/sitemap.xml");
+  });
+
+  app.get(["/sitemap.xml", "/sitemap.xml/"], (req, res) => {
+    const origin = resolveSeoOrigin(req);
+    const xml = buildSitemapXml(origin);
+    res
+      .status(200)
+      .set({
+        "Content-Type": "application/xml; charset=utf-8",
+        "Cache-Control": "public, max-age=3600",
+        "X-Content-Type-Options": "nosniff",
+      })
+      .send(xml);
   });
 
   app.get("/googlef152a978cd1135e1.html", (_req, res) => {
-    const file = fs.existsSync(path.join(distDir, "googlef152a978cd1135e1.html"))
-      ? path.join(distDir, "googlef152a978cd1135e1.html")
-      : path.join(publicDir, "googlef152a978cd1135e1.html");
-    res.type("text/html; charset=utf-8").sendFile(file);
+    const distFile = path.join(distDir, "googlef152a978cd1135e1.html");
+    const publicFile = path.join(publicDir, "googlef152a978cd1135e1.html");
+    if (fs.existsSync(distFile)) {
+      res.type("text/html; charset=utf-8").sendFile(distFile);
+      return;
+    }
+    if (fs.existsSync(publicFile)) {
+      res.type("text/html; charset=utf-8").sendFile(publicFile);
+      return;
+    }
+    res
+      .status(200)
+      .type("text/html; charset=utf-8")
+      .send("google-site-verification: googlef152a978cd1135e1.html");
   });
 
   if (process.env.NODE_ENV !== "production") {
