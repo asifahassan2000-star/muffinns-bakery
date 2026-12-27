@@ -49,6 +49,7 @@ export interface BrandTheme {
   logoBg: string;
   logoPadding: string;
   heroImage: string;
+  heroFit?: 'cover' | 'contain';
 }
 
 export const BRAND_THEMES: Record<BrandSlug | 'portal', BrandTheme> = {
@@ -74,7 +75,8 @@ export const BRAND_THEMES: Record<BrandSlug | 'portal', BrandTheme> = {
     fallbackLogo: '/assets/aistudio/Patashay_Bakery_Basket_Logo_afa6cf2b.png',
     logoBg: '#0E4749',
     logoPadding: '6px 12px',
-    heroImage: '/assets/aistudio/artisan-perfect-loaf.png',
+    heroImage: '/assets/aistudio/muffinns-chocolate-muffin.webp',
+    heroFit: 'contain',
   },
   'muffins-sweets-bakers': {
     slug: 'muffins-sweets-bakers',
@@ -95,10 +97,11 @@ export const BRAND_THEMES: Record<BrandSlug | 'portal', BrandTheme> = {
     cardRadius: '6px',
     buttonRadius: '4px',
     borderWidth: '1px',
-    fallbackLogo: '/assets/aistudio/muffinns_bakery_basket_dark.png',
+    fallbackLogo: '/assets/aistudio/muffinns-bakery-basket-dark.webp',
     logoBg: 'transparent',
     logoPadding: '0',
-    heroImage: '/assets/aistudio/artisan-perfect-loaf.png',
+    heroImage: '/assets/aistudio/muffinns-chocolate-muffin.webp',
+    heroFit: 'contain',
   },
   'muffins-cafe-grill': {
     slug: 'muffins-cafe-grill',

@@ -27,6 +27,7 @@ function BrandHeroImage({
   brandName,
   headingFont,
   ink,
+  fit = 'cover',
 }: {
   src: string;
   alt: string;
@@ -35,6 +36,7 @@ function BrandHeroImage({
   brandName: string;
   headingFont: string;
   ink: string;
+  fit?: 'cover' | 'contain';
 }) {
   const [failed, setFailed] = useState(false);
 
@@ -64,14 +66,19 @@ function BrandHeroImage({
   }
 
   return (
-    <div style={{ backgroundColor: fallbackBg }} className="aspect-[4/3] w-full overflow-hidden">
+    <div
+      style={{ backgroundColor: fallbackBg }}
+      className={`aspect-[4/3] w-full overflow-hidden ${fit === 'contain' ? 'flex items-center justify-center p-[12px]' : ''}`}
+    >
       <img
         src={src}
         alt={alt}
         referrerPolicy="no-referrer"
         loading="eager"
         onError={() => setFailed(true)}
-        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+        className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.035] ${
+          fit === 'contain' ? 'object-contain' : 'object-cover'
+        }`}
       />
     </div>
   );
@@ -337,6 +344,7 @@ export default function BrandPortalModal({
                         brandName={brandName}
                         headingFont={theme.headingFont}
                         ink={theme.ink}
+                        fit={theme.heroFit}
                       />
 
                       <div className="flex flex-1 flex-col p-[20px]">

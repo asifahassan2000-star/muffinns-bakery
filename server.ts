@@ -240,6 +240,24 @@ async function startServer() {
     }
   });
 
+  // Explicit SEO routes with accurate Content-Type headers in both dev and production
+  const publicDir = path.resolve(__dirname, "public");
+  const distDir = path.resolve(__dirname, "dist");
+
+  app.get("/robots.txt", (_req, res) => {
+    const file = fs.existsSync(path.join(distDir, "robots.txt"))
+      ? path.join(distDir, "robots.txt")
+      : path.join(publicDir, "robots.txt");
+    res.type("text/plain; charset=utf-8").sendFile(file);
+  });
+
+  app.get("/sitemap.xml", (_req, res) => {
+    const file = fs.existsSync(path.join(distDir, "sitemap.xml"))
+      ? path.join(distDir, "sitemap.xml")
+      : path.join(publicDir, "sitemap.xml");
+    res.type("application/xml; charset=utf-8").sendFile(file);
+  });
+
   if (process.env.NODE_ENV !== "production") {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
@@ -258,14 +276,28 @@ async function startServer() {
     });
 
     app.use(vite.middlewares);
+
+    app.use((req, res) => {
+      if (req.path.startsWith("/api/")) {
+        res.status(404).json({ error: "Not found" });
+        return;
+      }
+      res.status(404).type("text/html; charset=utf-8").sendFile(path.join(publicDir, "404.html"));
+    });
   } else {
-    const distDir = path.resolve(__dirname, "dist");
     app.use(express.static(distDir));
     app.get(["/admin", "/admin/"], (_req, res) => {
       res.sendFile(path.join(distDir, "admin.html"));
     });
     app.get("/", (_req, res) => {
       res.sendFile(path.join(distDir, "index.html"));
+    });
+    app.use((req, res) => {
+      if (req.path.startsWith("/api/")) {
+        res.status(404).json({ error: "Not found" });
+        return;
+      }
+      res.status(404).type("text/html; charset=utf-8").sendFile(path.join(distDir, "404.html"));
     });
   }
 
